@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenBite — Rescue Surplus Food Near You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-icon">🌿</span>
+        <span class="brand-text">Green<strong>Bite</strong></span>
+      </a>
+
+      <div class="location-pill" id="locationPill">
+        <span class="loc-dot"></span>
+        <span id="locationText">Thrissur Central, Kerala</span>
+        <button type="button" id="detectLocationBtn" class="loc-btn" title="Detect live GPS location">
+          Use GPS
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <div class="impact-badge" title="Your rescued CO2 impact">
+          <span>🌱</span>
+          <span id="co2Saved">2.4 kg CO₂ saved</span>
+        </div>
+        <button type="button" class="cart-trigger" id="openCartBtn" aria-label="Open rescue bag">
+          <span>Rescue Bag</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Up to 70% off fresh daily surplus</span>
+        <h1>Delicious meals from local kitchens, rescued before closing.</h1>
+        <p>
+          Discover unsold artisan bakes, Kerala meals, and café boxes from trusted neighborhood spots around Thrissur at a fraction of the price.
+        </p>
+
+        <div class="search-bar">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search shops, croissants, biryani, pastries..."
+            aria-label="Search surplus food"
+          />
+          <select id="distanceFilter" aria-label="Filter by distance">
+            <option value="all">Any distance</option>
+            <option value="2">Within 2 km</option>
+            <option value="4">Within 4 km</option>
+            <option value="6">Within 6 km</option>
+          </select>
+        </div>
+
+        <div class="hero-stats">
+          <div>
+            <strong>1,420+</strong>
+            <span>Meals rescued this week</span>
+          </div>
+          <div>
+            <strong>₹145</strong>
+            <span>Average savings per bag</span>
+          </div>
+          <div>
+            <strong>4.8 ★</strong>
+            <span>Local partner rating</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="featured-card">
+          <div class="featured-tag">⚡ Closing Soon • 2 Bags Left</div>
+          <img
+            src="https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=80"
+            alt="Assorted artisan pastries and sourdough"
+          />
+          <div class="featured-body">
+            <div class="featured-top">
+              <div>
+                <h3>Evening Patisserie Surprise Box</h3>
+                <p>Olea Patisserie &amp; Cafe • Kuriachira (1.8 km)</p>
+              </div>
+              <div class="price-stack">
+                <span class="old-price">₹450</span>
+                <span class="new-price">₹149</span>
+              </div>
+            </div>
+            <div class="featured-footer">
+              <span>Pickup / Express Drop: 8:30 PM – 9:30 PM</span>
+              <button type="button" class="btn-primary" onclick="addToCart(1)">Reserve Bag</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Marketplace Section -->
+  <main class="container marketplace">
+    <div class="toolbar">
+      <div class="category-tabs" id="categoryTabs">
+        <button type="button" class="tab active" data-category="all">All Surplus</button>
+        <button type="button" class="tab" data-category="Bakery">Bakery &amp; Pastries</button>
+        <button type="button" class="tab" data-category="Meals">Kerala &amp; Hot Meals</button>
+        <button type="button" class="tab" data-category="Cafe">Café &amp; Snacks</button>
+        <button type="button" class="tab" data-category="Groceries">Fresh Produce</button>
+      </div>
+
+      <div class="sort-box">
+        <label for="sortSelect">Sort by:</label>
+        <select id="sortSelect">
+          <option value="distance">Nearest First</option>
+          <option value="discount">Highest Discount</option>
+          <option value="price">Lowest Price</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div>
+        <h2>Shops With Live Surplus Near You</h2>
+        <p id="resultsSubtitle">Showing 6 verified partner kitchens around Thrissur</p>
+      </div>
+      <div class="live-timer">
+        Window closes in: <strong id="countdownTimer">01:42:18</strong>
+      </div>
+    </div>
+
+    <!-- Shop Cards Grid -->
+    <div class="shops-grid" id="shopsGrid"></div>
+  </main>
+
+  <!-- Slide-Over Cart / Reservation Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Your Rescue Bag</h3>
+      <button type="button" class="close-btn" id="closeCartBtn" aria-label="Close bag">✕</button>
+    </div>
+
+    <div class="delivery-toggle">
+      <button type="button" class="mode-btn active" data-mode="delivery">Eco Delivery (₹20)</button>
+      <button type="button" class="mode-btn" data-mode="pickup">Self Pickup (Free)</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="empty-msg">Your rescue bag is empty. Claim a surplus box before closing!</p>
+    </div>
+
+    <div class="drawer-footer">
+      <div class="summary-row">
+        <span>Original Value</span>
+        <span id="originalTotal">₹0</span>
+      </div>
+      <div class="summary-row savings">
+        <span>You Save</span>
+        <span id="savingsTotal">-₹0</span>
+      </div>
+      <div class="summary-row">
+        <span id="fulfillmentLabel">Eco Rider Fee</span>
+        <span id="deliveryFee">₹0</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total Payable</span>
+        <span id="finalTotal">₹0</span>
+      </div>
+      <button type="button" class="btn-primary checkout-btn" id="checkoutBtn">
+        Confirm Rescue Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>GreenBite Kerala</strong>
+        <p>Connecting local bakeries, restaurants, and conscious food lovers to eliminate daily food waste.</p>
+      </div>
+      <p class="copyright">© 2026 GreenBite Surplus Network • Thrissur</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
